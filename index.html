@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff7f4">
+  <meta name="description" content="A little corner of the internet, made with love for my favorite person.">
+  <title>Our Little Corner · A Monthsary Surprise</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #fffaf7;
+      --blush: #fae9e7;
+      --pink: #e98191;
+      --deep-pink: #bd6175;
+      --ink: #503c3b;
+      --muted: #9c8380;
+      --line: #f0dfda;
+      --white: #fff;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "Segoe UI", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      border: 0;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 9% 9%, rgba(251, 222, 218, .68), transparent 25rem),
+        radial-gradient(ellipse at 95% 88%, rgba(248, 229, 217, .72), transparent 24rem),
+        var(--paper);
+      font-family: var(--sans);
+    }
+
+    button, input, textarea { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(189, 97, 117, .42);
+      outline-offset: 3px;
+    }
+
+    .gate {
+      display: grid;
+      min-height: 100vh;
+      padding: 28px;
+      place-items: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .gate[hidden] { display: none; }
+
+    .gate::before, .gate::after {
+      position: absolute;
+      z-index: 0;
+      color: #e6a1a1;
+      font-size: clamp(100px, 18vw, 220px);
+      line-height: 1;
+      opacity: .24;
+      pointer-events: none;
+    }
+    .gate::before { content: "✿"; top: 5%; left: 5%; transform: rotate(-18deg); }
+    .gate::after { content: "❀"; right: 5%; bottom: 3%; transform: rotate(20deg); }
+
+    .gate-card {
+      z-index: 1;
+      width: min(100%, 430px);
+      padding: 48px 42px 38px;
+      border: 1px solid rgba(240, 223, 218, .9);
+      border-radius: 30px;
+      background: rgba(255, 255, 255, .86);
+      box-shadow: 0 24px 70px rgba(139, 93, 82, .11);
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .flower-mark {
+      display: grid;
+      width: 66px;
+      height: 66px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      color: var(--deep-pink);
+      background: var(--blush);
+      font-size: 34px;
+      place-items: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--deep-pink);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    .gate h1 {
+      margin-bottom: 12px;
+      font-family: var(--serif);
+      font-size: clamp(32px, 7vw, 43px);
+      font-weight: 400;
+      line-height: 1.15;
+    }
+    .gate-copy { margin-bottom: 27px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .passcode {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--ink);
+      background: #fffaf9;
+      text-align: center;
+      letter-spacing: .3em;
+    }
+    .passcode::placeholder { color: #c6b3af; letter-spacing: .12em; }
+    .primary-button {
+      display: inline-flex;
+      min-height: 46px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 21px;
+      border: 0;
+      border-radius: 999px;
+      color: white;
+      background: var(--deep-pink);
+      box-shadow: 0 7px 17px rgba(189, 97, 117, .2);
+      cursor: pointer;
+      font-weight: 650;
+      transition: transform .18s ease, background .18s ease;
+    }
+    .primary-button:hover { background: #a94f65; transform: translateY(-2px); }
+    .gate .primary-button { width: 100%; margin-top: 13px; }
+    .form-message { min-height: 20px; margin: 12px 0 0; color: var(--deep-pink); font-size: 13px; }
+    .gate-footer { margin: 23px 0 0; color: #b79f9a; font-family: var(--serif); font-size: 13px; font-style: italic; }
+
+    .app { display: none; min-height: 100vh; }
+    .app.is-open { display: grid; grid-template-columns: 220px minmax(0, 1fr); }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: 32px 19px 24px;
+      border-right: 1px solid var(--line);
+      background: rgba(255, 250, 247, .74);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px; }
+    .brand-icon { color: var(--deep-pink); font-size: 26px; }
+    .brand-name { font-family: var(--serif); font-size: 17px; }
+    .side-label { margin: 47px 11px 12px; color: #b59c97; font-size: 9px; font-weight: 700; letter-spacing: .18em; }
+    .nav-list { display: grid; gap: 5px; }
+    .nav-button {
+      display: flex;
+      width: 100%;
+      min-height: 44px;
+      align-items: center;
+      gap: 12px;
+      padding: 0 13px;
+      border: 0;
+      border-radius: 12px;
+      color: #806c69;
+      background: transparent;
+      cursor: pointer;
+      font-size: 13px;
+      text-align: left;
+      transition: background .16s ease, color .16s ease;
+    }
+    .nav-button:hover, .nav-button.active { color: var(--deep-pink); background: #f9eae7; }
+    .nav-icon { width: 21px; font-size: 17px; text-align: center; }
+    .sidebar-note {
+      margin-top: auto;
+      padding: 17px 14px;
+      border-radius: 16px;
+      color: #876f6c;
+      background: #f9eeeb;
+      font-family: var(--serif);
+      font-size: 13px;
+      font-style: italic;
+      line-height: 1.6;
+      text-align: center;
+    }
+    .sidebar-note span { display: block; margin-top: 7px; color: var(--deep-pink); font-style: normal; }
+
+    .content { width: min(100%, 1160px); margin: 0 auto; padding: 31px clamp(22px, 5vw, 66px) 40px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 38px; }
+    .topbar-note { margin: 0; color: var(--muted); font-family: var(--serif); font-size: 15px; font-style: italic; }
+    .topbar-actions { display: flex; align-items: center; gap: 12px; }
+    .today { color: var(--muted); font-size: 11px; }
+    .icon-button {
+      display: grid;
+      width: 39px;
+      height: 39px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      color: var(--deep-pink);
+      background: white;
+      cursor: pointer;
+      place-items: center;
+    }
+    .hero {
+      position: relative;
+      min-height: 233px;
+      display: flex;
+      align-items: center;
+      padding: 37px clamp(25px, 5vw, 52px);
+      overflow: hidden;
+      border: 1px solid #f4dfdc;
+      border-radius: 24px;
+      background: linear-gradient(112deg, #f8e5e3 0%, #fff0e8 58%, #f8e6e1 100%);
+    }
+    .hero-copy { z-index: 1; max-width: 490px; }
+    .hero .eyebrow { margin-bottom: 13px; }
+    .hero h1 { margin-bottom: 10px; font-family: var(--serif); font-size: clamp(34px, 5vw, 51px); font-weight: 400; line-height: 1.1; }
+    .hero h1 em { color: var(--deep-pink); font-weight: 400; }
+    .hero-copy > p:last-child { max-width: 390px; margin-bottom: 0; color: #8d7270; font-size: 13px; line-height: 1.7; }
+    .hero-flower {
+      position: absolute;
+      top: 50%;
+      right: clamp(22px, 8vw, 105px);
+      color: rgba(190, 108, 120, .25);
+      font-size: clamp(122px, 19vw, 205px);
+      line-height: 1;
+      transform: translateY(-53%) rotate(9deg);
+      user-select: none;
+    }
+    .hero-flower-small { position: absolute; top: 31px; right: 31px; color: #cf8d91; font-size: 25px; transform: rotate(13deg); }
+
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin: 35px 0 15px; }
+    .section-heading h2 { margin: 0; font-family: var(--serif); font-size: 24px; font-weight: 400; }
+    .section-heading p { margin: 0 0 3px; color: #ae9792; font-size: 11px; }
+    .feature-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 13px; }
+    .feature-card {
+      position: relative;
+      grid-column: span 2;
+      min-height: 152px;
+      padding: 18px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: rgba(255,255,255,.82);
+      cursor: pointer;
+      text-align: left;
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .feature-card:nth-child(4) { grid-column: 2 / span 2; }
+    .feature-card:hover { border-color: #eab9b6; box-shadow: 0 12px 24px rgba(139, 93, 82, .08); transform: translateY(-3px); }
+    .feature-card::after { position: absolute; right: 10px; bottom: -13px; color: #f9eae7; content: "✿"; font-size: 78px; line-height: 1; }
+    .feature-icon {
+      display: grid;
+      width: 39px;
+      height: 39px;
+      margin-bottom: 13px;
+      border-radius: 12px;
+      color: var(--deep-pink);
+      background: #faeeeb;
+      font-size: 19px;
+      place-items: center;
+    }
+    .feature-card strong, .feature-card small { position: relative; z-index: 1; display: block; }
+    .feature-card strong { margin-bottom: 4px; font-family: var(--serif); font-size: 17px; font-weight: 400; }
+    .feature-card small { color: var(--muted); font-size: 11px; }
+    .closing-note { margin: 29px 0 0; color: #ad9792; font-family: var(--serif); font-size: 14px; font-style: italic; text-align: center; }
+
+    .modal {
+      position: fixed;
+      z-index: 5;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(67, 45, 45, .35);
+      backdrop-filter: blur(4px);
+    }
+    .modal.is-open { display: flex; }
+    .modal-card {
+      width: min(100%, 700px);
+      max-height: min(84vh, 760px);
+      overflow: auto;
+      padding: 27px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--paper);
+      box-shadow: 0 25px 80px rgba(63, 38, 38, .2);
+    }
+    .modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+    .modal-header h2 { margin: 0; font-family: var(--serif); font-size: 30px; font-weight: 400; }
+    .modal-header p { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+    .close-button { flex: 0 0 auto; }
+    .module-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .upload-button, .secondary-button {
+      display: inline-flex;
+      min-height: 39px;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 15px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--deep-pink);
+      background: white;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .upload-button:hover, .secondary-button:hover { background: #f9eae7; }
+    .file-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+    .empty-state {
+      display: grid;
+      min-height: 180px;
+      padding: 25px;
+      border: 1px dashed #e6c9c4;
+      border-radius: 16px;
+      color: var(--muted);
+      background: #fff7f4;
+      font-size: 13px;
+      line-height: 1.7;
+      text-align: center;
+      place-content: center;
+    }
+    .empty-state span { display: block; margin-bottom: 9px; color: #d78c94; font-size: 29px; }
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 12px; }
+    .media-item { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 13px; background: white; }
+    .media-item img, .media-item video { display: block; width: 100%; height: 170px; object-fit: cover; background: #f8e8e5; }
+    .media-item figcaption { overflow: hidden; padding: 9px 10px; color: #806c69; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .letter-paper {
+      padding: clamp(21px, 5vw, 38px);
+      border: 1px solid #efdfd6;
+      border-radius: 14px;
+      background: repeating-linear-gradient(#fffdf9 0, #fffdf9 31px, #f4e9e3 32px);
+      box-shadow: 0 4px 16px rgba(120, 84, 72, .05);
+    }
+    .letter-paper label { display: block; margin-bottom: 9px; color: var(--deep-pink); font-family: var(--serif); font-size: 19px; }
+    .letter-editor {
+      width: 100%;
+      min-height: 226px;
+      padding: 4px 0;
+      resize: vertical;
+      border: 0;
+      color: #65504d;
+      background: transparent;
+      font-family: var(--serif);
+      font-size: 15px;
+      line-height: 32px;
+    }
+    .saved-status { min-height: 17px; margin: 10px 0 0; color: var(--deep-pink); font-size: 11px; }
+    .reminder-form { display: grid; grid-template-columns: minmax(0, 1fr) 155px auto; gap: 9px; margin-bottom: 16px; }
+    .text-input {
+      width: 100%;
+      min-height: 41px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ink);
+      background: white;
+      font-size: 12px;
+    }
+    .reminder-list { display: grid; gap: 8px; }
+    .reminder-row { display: flex; align-items: center; gap: 11px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: white; }
+    .reminder-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--deep-pink); }
+    .reminder-text { flex: 1; overflow-wrap: anywhere; font-size: 13px; }
+    .reminder-date { color: var(--muted); font-size: 10px; }
+    .reminder-row.is-done .reminder-text { color: #b9a7a3; text-decoration: line-through; }
+    .remove-button { border: 0; color: #bd8c8d; background: transparent; cursor: pointer; font-size: 17px; }
+    .song-list { display: grid; gap: 9px; }
+    .song-row { display: grid; grid-template-columns: 35px minmax(0, 1fr); align-items: center; gap: 11px; padding: 12px; border: 1px solid var(--line); border-radius: 13px; background: white; }
+    .song-disc { display: grid; width: 35px; height: 35px; border-radius: 50%; color: var(--deep-pink); background: #fae9e7; place-items: center; }
+    .song-name { overflow: hidden; margin-bottom: 7px; font-family: var(--serif); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+    .song-row audio { width: 100%; height: 32px; }
+    .privacy-note { margin: 12px 0 0; color: #b09a96; font-size: 10px; line-height: 1.5; }
+
+    @media (max-width: 760px) {
+      .app.is-open { display: block; padding-bottom: 69px; }
+      .sidebar { position: fixed; z-index: 3; right: 0; bottom: 0; left: 0; min-height: 0; padding: 7px max(10px, env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); border-top: 1px solid var(--line); border-right: 0; background: rgba(255, 250, 247, .96); backdrop-filter: blur(12px); }
+      .brand, .side-label, .sidebar-note { display: none; }
+      .nav-list { display: flex; justify-content: space-around; gap: 2px; }
+      .nav-button { min-height: 50px; flex-direction: column; justify-content: center; gap: 2px; padding: 3px 4px; font-size: 9px; text-align: center; }
+      .nav-icon { font-size: 18px; }
+      .content { padding: 21px 18px 26px; }
+      .topbar { margin-bottom: 24px; }
+      .hero { min-height: 213px; padding: 26px 23px; }
+      .hero-flower { right: 11px; opacity: .6; }
+      .hero-copy { max-width: 80%; }
+      .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .feature-card, .feature-card:nth-child(4) { grid-column: auto; min-height: 138px; padding: 14px; }
+      .feature-card:last-child { grid-column: 1 / -1; min-height: 120px; }
+      .section-heading { margin-top: 27px; }
+      .reminder-form { grid-template-columns: 1fr auto; }
+      .reminder-form .date-input { grid-column: 1; grid-row: 2; }
+      .reminder-form .primary-button { grid-column: 2; grid-row: 1 / span 2; }
+    }
+    @media (max-width: 400px) {
+      .gate-card { padding: 38px 25px 30px; }
+      .today { display: none; }
+      .hero-copy { max-width: 95%; }
+      .hero-flower { opacity: .23; }
+      .feature-card strong { font-size: 15px; }
+      .modal-card { padding: 20px 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="gate" id="gate" aria-labelledby="gate-title">
+      <div class="gate-card">
+        <div class="flower-mark" aria-hidden="true">✿</div>
+        <p class="eyebrow">a little surprise, just for you</p>
+        <h1 id="gate-title">Our little corner</h1>
+        <p class="gate-copy">A tiny place filled with some of my favorite things.<br>Enter our secret passcode to come in.</p>
+        <form id="unlock-form">
+          <label class="sr-only" for="passcode">Secret passcode</label>
+          <input class="passcode" id="passcode" type="password" inputmode="numeric" autocomplete="off" placeholder="our secret passcode" required>
+          <button class="primary-button" type="submit">Come on in <span aria-hidden="true">♡</span></button>
+          <p class="form-message" id="gate-message" aria-live="polite"></p>
+        </form>
+        <p class="gate-footer">made with love, for you</p>
+      </div>
+    </section>
+
+    <section class="app" id="app" aria-label="Monthsary home">
+      <aside class="sidebar">
+        <div class="brand"><span class="brand-icon" aria-hidden="true">✿</span><span class="brand-name">our little corner</span></div>
+        <p class="side-label">MADE FOR US</p>
+        <nav class="nav-list" aria-label="Our memories">
+          <button class="nav-button active" type="button" data-module="home"><span class="nav-icon">⌂</span>Home</button>
+          <button class="nav-button" type="button" data-module="photos"><span class="nav-icon">▧</span>Photos</button>
+          <button class="nav-button" type="button" data-module="videos"><span class="nav-icon">▷</span>Videos</button>
+          <button class="nav-button" type="button" data-module="letter"><span class="nav-icon">♡</span>Letter</button>
+          <button class="nav-button" type="button" data-module="reminders"><span class="nav-icon">☼</span>Reminders</button>
+          <button class="nav-button" type="button" data-module="songs"><span class="nav-icon">♫</span>Songs</button>
+        </nav>
+        <p class="sidebar-note">“In a garden full of flowers, I'd still pick you.”<span>♡ always yours</span></p>
+      </aside>
+
+      <div class="content">
+        <header class="topbar">
+          <p class="topbar-note">A soft little space for us</p>
+          <div class="topbar-actions">
+            <span class="today" id="today"></span>
+            <button class="icon-button" id="lock-button" type="button" aria-label="Lock the surprise">♡</button>
+          </div>
+        </header>
+        <section class="hero">
+          <span class="hero-flower" aria-hidden="true">✿</span>
+          <span class="hero-flower-small" aria-hidden="true">✾</span>
+          <div class="hero-copy">
+            <p class="eyebrow">happy monthsary, my love</p>
+            <h1>To my favorite <em>person.</em></h1>
+            <p>I made this little place for all the memories, melodies, and tiny things that make us <span aria-hidden="true">♡</span></p>
+          </div>
+        </section>
+        <section aria-labelledby="memories-title">
+          <div class="section-heading">
+            <h2 id="memories-title">A little bit of us</h2>
+            <p>pick a flower, open a memory</p>
+          </div>
+          <div class="feature-grid">
+            <button class="feature-card" type="button" data-module="photos">
+              <span class="feature-icon" aria-hidden="true">▧</span><strong>Our Photos</strong><small>little moments, forever</small>
+            </button>
+            <button class="feature-card" type="button" data-module="videos">
+              <span class="feature-icon" aria-hidden="true">▷</span><strong>Our Videos</strong><small>the moments in motion</small>
+            </button>
+            <button class="feature-card" type="button" data-module="letter">
+              <span class="feature-icon" aria-hidden="true">♡</span><strong>A Letter for You</strong><small>a few words from my heart</small>
+            </button>
+            <button class="feature-card" type="button" data-module="reminders">
+              <span class="feature-icon" aria-hidden="true">☼</span><strong>Little Reminders</strong><small>things I want us to remember</small>
+            </button>
+            <button class="feature-card" type="button" data-module="songs">
+              <span class="feature-icon" aria-hidden="true">♫</span><strong>Our Songs</strong><small>press play on a feeling</small>
+            </button>
+          </div>
+        </section>
+        <p class="closing-note">Every day with you is my favorite. <span aria-hidden="true">✿</span></p>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="module-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+    <section class="modal-card">
+      <header class="modal-header">
+        <div><h2 id="modal-title"></h2><p id="modal-description"></p></div>
+        <button class="icon-button close-button" id="close-modal" type="button" aria-label="Close">×</button>
+      </header>
+      <div id="modal-body"></div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const PASSCODE = "143";
+      const modules = {
+        photos: { title: "Our Photos", description: "Little moments I want to keep close.", icon: "✿" },
+        videos: { title: "Our Videos", description: "The moments in motion — add your favorite clips.", icon: "▷" },
+        letter: { title: "A Letter for You", description: "A little note, whenever you need one.", icon: "♡" },
+        reminders: { title: "Little Reminders", description: "Small plans and lovely things to remember.", icon: "☼" },
+        songs: { title: "Our Songs", description: "Add the songs that sound a little like us.", icon: "♫" }
+      };
+      const gate = document.getElementById("gate");
+      const app = document.getElementById("app");
+      const form = document.getElementById("unlock-form");
+      const passcode = document.getElementById("passcode");
+      const gateMessage = document.getElementById("gate-message");
+      const modal = document.getElementById("module-modal");
+      const modalBody = document.getElementById("modal-body");
+      const modalTitle = document.getElementById("modal-title");
+      const modalDescription = document.getElementById("modal-description");
+      let previousFocus = null;
+      const objectUrls = [];
+      const mediaFiles = { photos: [], videos: [], songs: [] };
+
+      document.getElementById("today").textContent = new Intl.DateTimeFormat(undefined, {
+        weekday: "long", month: "long", day: "numeric"
+      }).format(new Date());
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (passcode.value.trim() !== PASSCODE) {
+          gateMessage.textContent = "Not quite, sweetheart. Try our special number again.";
+          passcode.select();
+          return;
+        }
+        gateMessage.textContent = "";
+        gate.hidden = true;
+        app.classList.add("is-open");
+        app.setAttribute("aria-hidden", "false");
+        document.querySelector('[data-module="home"]').focus();
+      });
+
+      document.getElementById("lock-button").addEventListener("click", () => {
+        closeModule();
+        app.classList.remove("is-open");
+        app.setAttribute("aria-hidden", "true");
+        gate.hidden = false;
+        passcode.value = "";
+        passcode.focus();
+      });
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (character) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[character]);
+      }
+
+      function emptyState(icon, message) {
+        return `<div class="empty-state"><div><span aria-hidden="true">${icon}</span>${message}</div></div>`;
+      }
+
+      function renderModule(name) {
+        const info = modules[name];
+        if (!info) return;
+        modalTitle.textContent = info.title;
+        modalDescription.textContent = info.description;
+        if (name === "photos" || name === "videos") {
+          renderMedia(name);
+        } else if (name === "letter") {
+          const saved = localStorage.getItem("monthsary-letter");
+          const letter = saved || [
+            "My love,",
+            "",
+            "Thank you for making ordinary days feel a little more beautiful. I feel so lucky to laugh with you, make memories with you, and call you my favorite person.",
+            "",
+            "Here's to every little adventure still waiting for us. No matter what, I'll always be cheering for you and choosing you.",
+            "",
+            "Happy monthsary, sweetheart.",
+            "",
+            "All my love,",
+            "Your favorite person ♡"
+          ].join("\n");
+          modalBody.innerHTML = `<div class="letter-paper"><label for="letter-editor">My dearest love,</label><textarea class="letter-editor" id="letter-editor" aria-label="Edit your letter">${escapeHtml(letter)}</textarea><button class="primary-button" id="save-letter" type="button">Save this letter <span aria-hidden="true">♡</span></button><p class="saved-status" id="letter-status" aria-live="polite"></p></div>`;
+          document.getElementById("save-letter").addEventListener("click", () => {
+            localStorage.setItem("monthsary-letter", document.getElementById("letter-editor").value);
+            document.getElementById("letter-status").textContent = "Your letter is tucked away safely. ♡";
+          });
+        } else if (name === "reminders") {
+          renderReminders();
+        } else if (name === "songs") {
+          renderSongs();
+        }
+        previousFocus = document.activeElement;
+        modal.classList.add("is-open");
+        modal.setAttribute("aria-hidden", "false");
+        document.getElementById("close-modal").focus();
+      }
+
+      function renderMedia(kind) {
+        const isPhoto = kind === "photos";
+        const label = isPhoto ? "Choose photos" : "Choose videos";
+        const accept = isPhoto ? "image/*" : "video/*";
+        const id = isPhoto ? "photo-input" : "video-input";
+        modalBody.innerHTML = `<div class="module-actions"><label class="upload-button" for="${id}">＋ ${label}</label><input class="file-input" id="${id}" type="file" accept="${accept}" multiple><span class="privacy-note">Your selections show in this visit only; add your own files to the site for keeps.</span></div><div class="media-grid" id="media-grid">${emptyState(isPhoto ? "✿" : "▷", isPhoto ? "Your photo memories will bloom here.<br>Choose a few favorites to get started." : "Your favorite little moments belong here.<br>Choose a video to add it.")}</div>`;
+        renderMediaItems(kind);
+        document.getElementById(id).addEventListener("change", (event) => {
+          const files = Array.from(event.target.files || []);
+          if (!files.length) return;
+          addMediaFiles(kind, files);
+          renderMediaItems(kind);
+          event.target.value = "";
+        });
+      }
+
+      function addMediaFiles(kind, files) {
+        files.forEach((file) => {
+          const url = URL.createObjectURL(file);
+          objectUrls.push(url);
+          mediaFiles[kind].push({ file, url });
+        });
+      }
+
+      function renderMediaItems(kind) {
+        const grid = kind === "songs"
+          ? document.getElementById("song-list")
+          : document.getElementById("media-grid");
+        if (!grid) return;
+        grid.replaceChildren();
+        if (!mediaFiles[kind].length) {
+          grid.innerHTML = emptyState(
+            kind === "photos" ? "✿" : kind === "videos" ? "▷" : "♫",
+            kind === "photos"
+              ? "Your photo memories will bloom here.<br>Choose a few favorites to get started."
+              : kind === "videos"
+                ? "Your favorite little moments belong here.<br>Choose a video to add it."
+                : "A soundtrack for us is waiting here.<br>Add songs from your device to press play."
+          );
+          return;
+        }
+        mediaFiles[kind].forEach(({ file, url }) => {
+          if (kind === "songs") {
+            const row = document.createElement("div");
+            row.className = "song-row";
+            const disc = document.createElement("span");
+            disc.className = "song-disc";
+            disc.setAttribute("aria-hidden", "true");
+            disc.textContent = "♫";
+            const details = document.createElement("div");
+            const title = document.createElement("p");
+            title.className = "song-name";
+            title.textContent = file.name;
+            const audio = document.createElement("audio");
+            audio.src = url;
+            audio.controls = true;
+            audio.preload = "metadata";
+            details.append(title, audio);
+            row.append(disc, details);
+            grid.appendChild(row);
+            return;
+          }
+          const item = document.createElement("figure");
+          item.className = "media-item";
+          if (kind === "photos") {
+            const image = document.createElement("img");
+            image.src = url;
+            image.alt = file.name;
+            item.appendChild(image);
+          } else {
+            const video = document.createElement("video");
+            video.src = url;
+            video.controls = true;
+            video.preload = "metadata";
+            item.appendChild(video);
+          }
+          const caption = document.createElement("figcaption");
+          caption.textContent = file.name;
+          item.appendChild(caption);
+          grid.appendChild(item);
+        });
+      }
+
+      function getReminders() {
+        try {
+          const reminders = JSON.parse(localStorage.getItem("monthsary-reminders") || "[]");
+          return Array.isArray(reminders) ? reminders : [];
+        } catch (error) {
+          console.error("Could not read saved reminders.", error);
+          return [];
+        }
+      }
+
+      function renderReminders() {
+        const reminders = getReminders();
+        modalBody.innerHTML = `<form class="reminder-form" id="reminder-form"><input class="text-input" id="reminder-text" maxlength="120" placeholder="Something sweet to remember..." required aria-label="Reminder"><input class="text-input date-input" id="reminder-date" type="date" aria-label="Reminder date"><button class="primary-button" type="submit">Add <span aria-hidden="true">＋</span></button></form><div class="reminder-list" id="reminder-list"></div>`;
+        const list = document.getElementById("reminder-list");
+        if (!reminders.length) list.innerHTML = emptyState("☼", "No little reminders just yet.<br>Add something you'd love to remember.");
+        reminders.forEach((reminder) => {
+          const row = document.createElement("div");
+          row.className = `reminder-row${reminder.done ? " is-done" : ""}`;
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = Boolean(reminder.done);
+          checkbox.setAttribute("aria-label", `Mark ${reminder.text} complete`);
+          checkbox.addEventListener("change", () => updateReminder(reminder.id, { done: checkbox.checked }));
+          const text = document.createElement("span");
+          text.className = "reminder-text";
+          text.textContent = reminder.text;
+          row.append(checkbox, text);
+          if (reminder.date) {
+            const date = document.createElement("span");
+            date.className = "reminder-date";
+            date.textContent = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(new Date(`${reminder.date}T12:00:00`));
+            row.appendChild(date);
+          }
+          const remove = document.createElement("button");
+          remove.className = "remove-button";
+          remove.type = "button";
+          remove.textContent = "×";
+          remove.setAttribute("aria-label", `Remove reminder: ${reminder.text}`);
+          remove.addEventListener("click", () => {
+            localStorage.setItem("monthsary-reminders", JSON.stringify(getReminders().filter((item) => item.id !== reminder.id)));
+            renderReminders();
+          });
+          row.appendChild(remove);
+          list.appendChild(row);
+        });
+        document.getElementById("reminder-form").addEventListener("submit", (event) => {
+          event.preventDefault();
+          const text = document.getElementById("reminder-text").value.trim();
+          if (!text) return;
+          const date = document.getElementById("reminder-date").value;
+          localStorage.setItem("monthsary-reminders", JSON.stringify([...getReminders(), {
+            id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, text, date, done: false
+          }]));
+          renderReminders();
+          document.getElementById("reminder-text").focus();
+        });
+      }
+
+      function updateReminder(id, changes) {
+        const updated = getReminders().map((reminder) => reminder.id === id ? { ...reminder, ...changes } : reminder);
+        localStorage.setItem("monthsary-reminders", JSON.stringify(updated));
+        renderReminders();
+      }
+
+      function renderSongs() {
+        modalBody.innerHTML = `<div class="module-actions"><label class="upload-button" for="song-input">＋ Add songs</label><input class="file-input" id="song-input" type="file" accept="audio/*" multiple><span class="privacy-note">Choose audio from your device. Your music stays right here with you.</span></div><div class="song-list" id="song-list">${emptyState("♫", "A soundtrack for us is waiting here.<br>Add songs from your device to press play.")}</div>`;
+        renderMediaItems("songs");
+        document.getElementById("song-input").addEventListener("change", (event) => {
+          const files = Array.from(event.target.files || []);
+          if (!files.length) return;
+          addMediaFiles("songs", files);
+          renderMediaItems("songs");
+          event.target.value = "";
+        });
+      }
+
+      function closeModule() {
+        if (!modal.classList.contains("is-open")) return;
+        modal.classList.remove("is-open");
+        modal.setAttribute("aria-hidden", "true");
+        modalBody.replaceChildren();
+        if (previousFocus && previousFocus.isConnected) previousFocus.focus();
+      }
+
+      document.querySelectorAll("[data-module]").forEach((button) => {
+        button.addEventListener("click", () => {
+          document.querySelectorAll(".nav-button").forEach((item) => item.classList.toggle("active", item.dataset.module === button.dataset.module));
+          if (button.dataset.module !== "home") renderModule(button.dataset.module);
+        });
+      });
+      document.getElementById("close-modal").addEventListener("click", closeModule);
+      modal.addEventListener("click", (event) => {
+        if (event.target === modal) closeModule();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeModule();
+      });
+
+      window.addEventListener("beforeunload", () => {
+        objectUrls.forEach((url) => URL.revokeObjectURL(url));
+      });
+    })();
+  </script>
+</body>
+</html>
