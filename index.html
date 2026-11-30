@@ -509,7 +509,7 @@
 
   <script>
     (() => {
-      const PASSCODE = "143";
+      const PASSCODE = "090125";
       const modules = {
         photos: { title: "Our Photos", description: "Little moments I want to keep close.", icon: "✿" },
         videos: { title: "Our Videos", description: "The moments in motion — add your favorite clips.", icon: "▷" },
@@ -537,7 +537,7 @@
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         if (passcode.value.trim() !== PASSCODE) {
-          gateMessage.textContent = "Not quite, sweetheart. Try our special number again.";
+          gateMessage.textContent = "Not quite, my love. Try our special number again.";
           passcode.select();
           return;
         }
